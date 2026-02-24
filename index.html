@@ -1,90 +1,165 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Crypto Risk Management Calculator</title>
+<title>Hybrid Trading Toolkit</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <style>
 body {
+    margin: 0;
     font-family: Arial, sans-serif;
     background: #0f172a;
     color: white;
-    padding: 20px;
 }
+
+header {
+    background: #111827;
+    padding: 15px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+}
+
 .container {
-    max-width: 500px;
+    padding: 20px;
+    max-width: 1000px;
     margin: auto;
+}
+
+.card {
     background: #1e293b;
     padding: 20px;
-    border-radius: 10px;
+    border-radius: 12px;
+    margin-bottom: 20px;
 }
+
 input {
     width: 100%;
     padding: 10px;
-    margin: 8px 0;
-    border-radius: 5px;
+    margin: 6px 0;
+    border-radius: 6px;
     border: none;
 }
+
 button {
     width: 100%;
     padding: 12px;
     background: #22c55e;
     border: none;
-    border-radius: 5px;
+    border-radius: 6px;
     font-weight: bold;
     cursor: pointer;
 }
+
+button:hover {
+    background: #16a34a;
+}
+
 .result {
-    margin-top: 15px;
+    margin-top: 10px;
     background: #334155;
     padding: 10px;
-    border-radius: 5px;
-}
-h2 {
-    text-align: center;
+    border-radius: 6px;
 }
 </style>
 </head>
+
 <body>
 
+<header>Hybrid Trading Toolkit</header>
+
 <div class="container">
-<h2>Crypto Risk Management Tool</h2>
 
-<label>Account Balance ($)</label>
-<input type="number" id="balance" placeholder="Example: 1000">
+<!-- Live Chart -->
+<div class="card">
+<h2>Live Market Chart</h2>
+<div class="tradingview-widget-container">
+<div id="tradingview_chart"></div>
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script>
+new TradingView.widget({
+  "width": "100%",
+  "height": 400,
+  "symbol": "BINANCE:BTCUSDT",
+  "interval": "60",
+  "timezone": "Etc/UTC",
+  "theme": "dark",
+  "style": "1",
+  "container_id": "tradingview_chart"
+});
+</script>
+</div>
+</div>
 
-<label>Risk % Per Trade</label>
-<input type="number" id="riskPercent" placeholder="Example: 2">
+<!-- Risk Calculator -->
+<div class="card">
+<h2>Risk Management Calculator</h2>
 
-<label>Entry Price</label>
-<input type="number" id="entry" placeholder="Example: 25000">
+<input type="number" id="balance" placeholder="Account Balance ($)">
+<input type="number" id="riskPercent" placeholder="Risk % Per Trade">
+<input type="number" id="entry" placeholder="Entry Price">
+<input type="number" id="stop" placeholder="Stop Loss Price">
+<input type="number" id="target" placeholder="Take Profit Price">
 
-<label>Stop Loss Price</label>
-<input type="number" id="stop" placeholder="Example: 24500">
+<button onclick="calculateRisk()">Calculate Trade</button>
+<div class="result" id="riskOutput"></div>
+</div>
 
-<button onclick="calculate()">Calculate</button>
+<!-- AI Trade Assistant -->
+<div class="card">
+<h2>AI Trade Decision Assistant</h2>
 
-<div class="result" id="output"></div>
+<input type="number" id="rsi" placeholder="Current RSI Value">
+<input type="text" id="trend" placeholder="Trend (bullish / bearish)">
+<input type="text" id="volume" placeholder="Volume (high / low)">
+
+<button onclick="analyzeTrade()">Analyze</button>
+<div class="result" id="aiOutput"></div>
+</div>
+
 </div>
 
 <script>
-function calculate() {
-    let balance = parseFloat(document.getElementById("balance").value);
-    let riskPercent = parseFloat(document.getElementById("riskPercent").value);
-    let entry = parseFloat(document.getElementById("entry").value);
-    let stop = parseFloat(document.getElementById("stop").value);
+function calculateRisk() {
+let balance = parseFloat(document.getElementById("balance").value);
+let riskPercent = parseFloat(document.getElementById("riskPercent").value);
+let entry = parseFloat(document.getElementById("entry").value);
+let stop = parseFloat(document.getElementById("stop").value);
+let target = parseFloat(document.getElementById("target").value);
 
-    if (!balance || !riskPercent || !entry || !stop) {
-        document.getElementById("output").innerHTML = "Please fill all fields correctly.";
-        return;
-    }
+if (!balance || !riskPercent || !entry || !stop || !target) {
+    document.getElementById("riskOutput").innerHTML = "Fill all fields correctly.";
+    return;
+}
 
-    let riskAmount = balance * (riskPercent / 100);
-    let stopDistance = Math.abs(entry - stop);
-    let positionSize = riskAmount / stopDistance;
+let riskAmount = balance * (riskPercent / 100);
+let stopDistance = Math.abs(entry - stop);
+let rewardDistance = Math.abs(target - entry);
+let positionSize = riskAmount / stopDistance;
+let rrRatio = rewardDistance / stopDistance;
 
-    document.getElementById("output").innerHTML =
-        "<strong>Risk Amount:</strong> $" + riskAmount.toFixed(2) + "<br>" +
-        "<strong>Position Size:</strong> " + positionSize.toFixed(4) + " units";
+document.getElementById("riskOutput").innerHTML =
+"Risk Amount: $" + riskAmount.toFixed(2) + "<br>" +
+"Position Size: " + positionSize.toFixed(4) + "<br>" +
+"Risk-Reward Ratio: 1 : " + rrRatio.toFixed(2);
+}
+
+function analyzeTrade() {
+let rsi = parseFloat(document.getElementById("rsi").value);
+let trend = document.getElementById("trend").value.toLowerCase();
+let volume = document.getElementById("volume").value.toLowerCase();
+
+let result = "";
+
+if (rsi < 30 && trend === "bullish" && volume === "high") {
+    result = "Possible Strong Buy Setup (Oversold + Bullish + High Volume)";
+} else if (rsi > 70 && trend === "bearish") {
+    result = "Possible Sell Setup (Overbought + Bearish)";
+} else {
+    result = "Market conditions unclear. Wait for confirmation.";
+}
+
+document.getElementById("aiOutput").innerHTML = result;
 }
 </script>
 
