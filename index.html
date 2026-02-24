@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Crypto Risk Management Calculator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+    padding: 20px;
+}
+.container {
+    max-width: 500px;
+    margin: auto;
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 10px;
+}
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 5px;
+    border: none;
+}
+button {
+    width: 100%;
+    padding: 12px;
+    background: #22c55e;
+    border: none;
+    border-radius: 5px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.result {
+    margin-top: 15px;
+    background: #334155;
+    padding: 10px;
+    border-radius: 5px;
+}
+h2 {
+    text-align: center;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h2>Crypto Risk Management Tool</h2>
+
+<label>Account Balance ($)</label>
+<input type="number" id="balance" placeholder="Example: 1000">
+
+<label>Risk % Per Trade</label>
+<input type="number" id="riskPercent" placeholder="Example: 2">
+
+<label>Entry Price</label>
+<input type="number" id="entry" placeholder="Example: 25000">
+
+<label>Stop Loss Price</label>
+<input type="number" id="stop" placeholder="Example: 24500">
+
+<button onclick="calculate()">Calculate</button>
+
+<div class="result" id="output"></div>
+</div>
+
+<script>
+function calculate() {
+    let balance = parseFloat(document.getElementById("balance").value);
+    let riskPercent = parseFloat(document.getElementById("riskPercent").value);
+    let entry = parseFloat(document.getElementById("entry").value);
+    let stop = parseFloat(document.getElementById("stop").value);
+
+    if (!balance || !riskPercent || !entry || !stop) {
+        document.getElementById("output").innerHTML = "Please fill all fields correctly.";
+        return;
+    }
+
+    let riskAmount = balance * (riskPercent / 100);
+    let stopDistance = Math.abs(entry - stop);
+    let positionSize = riskAmount / stopDistance;
+
+    document.getElementById("output").innerHTML =
+        "<strong>Risk Amount:</strong> $" + riskAmount.toFixed(2) + "<br>" +
+        "<strong>Position Size:</strong> " + positionSize.toFixed(4) + " units";
+}
+</script>
+
+</body>
+</html>
